@@ -1,7 +1,10 @@
 "use client";
 
 import { Github, ExternalLink } from "lucide-react";
-import React, { useRef } from "react";
+import React from "react";
+import { TiltedCard } from "../ui/TiltedCard";
+import { Magnet } from "../ui/Magnet";
+import { ScrollReveal } from "../ui/ScrollReveal";
 
 interface Project {
   title: string;
@@ -118,45 +121,34 @@ const projects: Project[] = [
 ];
 
 function CardSpotlight({ project }: { project: Project }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    cardRef.current.style.setProperty("--mouse-x", `${x}px`);
-    cardRef.current.style.setProperty("--mouse-y", `${y}px`);
-  };
-
   return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      className="group relative rounded-2xl border border-white/5 bg-gradient-to-b from-slate-900/60 to-black/60 p-6 overflow-hidden transition-all duration-500 hover:border-white/10 hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1"
-      style={{
-        // Define custom fallback background before hover
-        backgroundImage: "linear-gradient(180deg, rgba(17, 24, 39, 0.3) 0%, rgba(3, 7, 18, 0.5) 100%)"
-      }}
-    >
-      {/* Vercel/Linear Mouse Spotlight Overlay */}
+    <TiltedCard className="group">
       <div
-        className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
-        style={{
-          background: `radial-gradient(400px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(124, 58, 237, 0.08), transparent 80%)`,
-        }}
-      />
+        className="relative h-full rounded-2xl border border-white/5 bg-gradient-to-b from-slate-900/60 to-black/60 p-6 overflow-hidden transition-all duration-500 group-hover:border-white/10 group-hover:shadow-[0_0_40px_-10px_rgba(124,58,237,0.3)]"
+      >
+        
+        {/* Vercel/Linear Mouse Spotlight Overlay - Optional if TiltedCard handles it, but keeping subtle overlay */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0 bg-gradient-to-br from-white/[0.03] to-transparent"
+        />
       
-      {/* Project Banner Graphic */}
-      <div className={`relative h-44 rounded-xl bg-gradient-to-br ${project.bgGradient} overflow-hidden border border-white/5 flex items-center justify-center mb-6`}>
-        {/* Soft background pattern */}
-        <div className="absolute inset-0 bg-grid-pattern opacity-25" />
-        {/* Project Specific Graphic */}
-        {project.graphic}
-        {/* Glass overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-      </div>
+        {/* Project Banner Graphic */}
+        <div className={`relative h-44 rounded-xl bg-gradient-to-br ${project.bgGradient} overflow-hidden border border-white/5 flex items-center justify-center mb-6 transition-transform duration-700 ease-[cubic-bezier(0.33,1,0.68,1)] group-hover:scale-[1.05]`}>
+          
+          {/* SVG Noise filter for pixel transition effect */}
+          <div className="absolute inset-0 z-10 mix-blend-overlay opacity-0 group-hover:opacity-40 transition-opacity duration-700 bg-[url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%221%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E')]" />
+
+          {/* Soft background pattern */}
+          <div className="absolute inset-0 bg-grid-pattern opacity-25" />
+          
+          {/* Project Specific Graphic (Wrapped for slight parallax) */}
+          <div className="transform transition-transform duration-700 group-hover:scale-110">
+            {project.graphic}
+          </div>
+          
+          {/* Glass overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-20" />
+        </div>
 
       {/* Info */}
       <div className="relative z-10 space-y-4">
@@ -180,26 +172,31 @@ function CardSpotlight({ project }: { project: Project }) {
         </div>
 
         {/* Links */}
-        <div className="flex items-center gap-4 pt-3 border-t border-white/5">
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-white transition-colors duration-200"
-          >
-            <Github className="w-3.5 h-3.5" />
-            Code
-          </a>
-          <a
-            href={project.demo}
-            className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-white transition-colors duration-200"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            Live Demo
-          </a>
+        <div className="flex items-center gap-4 pt-3 border-t border-white/5 relative z-20">
+          <Magnet>
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-white transition-colors duration-200"
+            >
+              <Github className="w-3.5 h-3.5" />
+              Code
+            </a>
+          </Magnet>
+          <Magnet>
+            <a
+              href={project.demo}
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-white transition-colors duration-200"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Live Demo
+            </a>
+          </Magnet>
         </div>
       </div>
-    </div>
+      </div>
+    </TiltedCard>
   );
 }
 
@@ -223,11 +220,13 @@ export default function Projects() {
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.map((project, idx) => (
-            <CardSpotlight key={idx} project={project} />
-          ))}
-        </div>
+        <ScrollReveal>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {projects.map((project, idx) => (
+              <CardSpotlight key={idx} project={project} />
+            ))}
+          </div>
+        </ScrollReveal>
 
       </div>
     </section>

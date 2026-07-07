@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { GraduationCap, Cpu, Award, GitMerge, CheckCircle2 } from "lucide-react";
+import { ScrollReveal } from "../ui/ScrollReveal";
 
 const stats = [
   {
@@ -74,32 +75,36 @@ export default function About() {
       <div className="max-w-6xl mx-auto relative z-10">
         
         {/* Section Heading */}
-        <div className="text-center md:text-left mb-16 space-y-3">
+        <ScrollReveal className="text-center md:text-left mb-16 space-y-3">
           <h3 className="text-xs uppercase tracking-widest text-primary font-semibold">About Me</h3>
           <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
             Turning Ideas Into Intelligent Products
           </h2>
-        </div>
+        </ScrollReveal>
 
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           
           {/* Left Side: Bio & Interests */}
           <div className="lg:col-span-6 space-y-6 text-muted text-base sm:text-lg leading-relaxed">
-            <p>
-              I am a Computer Science Engineering student specializing in{" "}
-              <span className="text-white font-medium">AI & Future Technologies</span> at{" "}
-              <span className="text-white font-medium">SRM University AP</span> with a CGPA of 9.08.
-            </p>
-            <p>
-              I enjoy building AI-powered applications, full-stack products, and intelligent systems
-              that create meaningful impact. My focus lies at the intersection of robust backend
-              architecture and cutting-edge artificial intelligence, resulting in seamless, intelligent
-              user experiences.
-            </p>
+            <ScrollReveal delay={0.2}>
+              <p>
+                I am a Computer Science Engineering student specializing in{" "}
+                <span className="text-white font-medium">AI & Future Technologies</span> at{" "}
+                <span className="text-white font-medium">SRM University AP</span> with a CGPA of 9.08.
+              </p>
+            </ScrollReveal>
+            <ScrollReveal delay={0.3}>
+              <p>
+                I enjoy building AI-powered applications, full-stack products, and intelligent systems
+                that create meaningful impact. My focus lies at the intersection of robust backend
+                architecture and cutting-edge artificial intelligence, resulting in seamless, intelligent
+                user experiences.
+              </p>
+            </ScrollReveal>
 
             {/* Interests checklist */}
-            <div className="pt-4">
+            <ScrollReveal delay={0.4} className="pt-4">
               <h4 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
                 Core Interests
               </h4>
@@ -111,7 +116,7 @@ export default function About() {
                   </div>
                 ))}
               </div>
-            </div>
+            </ScrollReveal>
           </div>
 
           {/* Right Side: Stats Cards Grid */}

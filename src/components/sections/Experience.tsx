@@ -2,6 +2,9 @@
 
 import { motion } from "framer-motion";
 import { Briefcase, Code, Rocket, Globe } from "lucide-react";
+import anime from "animejs";
+
+import { ScrollReveal } from "../ui/ScrollReveal";
 
 interface TimelineEvent {
   role: string;
@@ -80,7 +83,7 @@ export default function Experience() {
       <div className="max-w-4xl mx-auto relative z-10">
         
         {/* Section Heading */}
-        <div className="text-center mb-16 space-y-3">
+        <ScrollReveal className="text-center mb-16 space-y-3">
           <h3 className="text-xs uppercase tracking-widest text-primary font-semibold">My Journey</h3>
           <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
             Work Experience
@@ -88,20 +91,60 @@ export default function Experience() {
           <p className="text-sm text-muted max-w-md mx-auto">
             A history of my professional internships, open-source work, and product development.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Timeline */}
-        <div className="relative border-l border-white/10 pl-6 ml-4 md:ml-6 space-y-12">
+        <motion.div 
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-100px" }}
+          onViewportEnter={() => {
+            const tl = anime.timeline({
+              easing: 'easeOutExpo',
+            });
+            tl.add({
+              targets: '.timeline-svg-path',
+              strokeDashoffset: [anime.setDashoffset, 0],
+              duration: 1500,
+              easing: 'easeInOutSine',
+            }).add({
+              targets: '.experience-card',
+              opacity: [0, 1],
+              translateX: (el: HTMLElement, i: number) => {
+                return i % 2 === 0 ? [50, 0] : [-50, 0];
+              },
+              duration: 800,
+              delay: anime.stagger(200),
+            }, '-=1000');
+          }}
+          className="relative border-l border-white/10 pl-6 ml-4 md:ml-6 space-y-12"
+        >
+          {/* Animated SVG line */}
+          <div className="absolute top-0 -left-[10px] w-[20px] h-full z-0 overflow-hidden pointer-events-none">
+            <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 20 1000">
+              <path 
+                className="timeline-svg-path" 
+                d="M10,0 L10,1000" 
+                stroke="url(#timelineGrad)" 
+                strokeWidth="2" 
+                fill="none" 
+              />
+              <defs>
+                <linearGradient id="timelineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#7C3AED" />
+                  <stop offset="50%" stopColor="#6366f1" />
+                  <stop offset="100%" stopColor="#3B82F6" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
           {experiences.map((exp, idx) => {
             const Icon = exp.icon;
             return (
-              <motion.div
+              <div
                 key={idx}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6, delay: idx * 0.15 }}
-                className="relative group"
+                className="relative group experience-card opacity-0"
               >
                 {/* Timeline Node Icon */}
                 <span className={`absolute -left-[39px] top-1.5 flex items-center justify-center w-7 h-7 rounded-full ${exp.color} text-white shadow-lg z-10`}>
@@ -109,7 +152,7 @@ export default function Experience() {
                 </span>
 
                 {/* Card Container */}
-                <div className="glass-card p-6 rounded-2xl relative overflow-hidden">
+                <div className="glass-card p-6 rounded-2xl relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1">
                   {/* Subtle top indicator bar */}
                   <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   
@@ -141,11 +184,11 @@ export default function Experience() {
 
                   {/* Tech Stack Pills */}
                   {exp.tech && (
-                    <div className="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-white/5">
+                    <div className="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-white/5 relative z-20">
                       {exp.tech.map((t, tIdx) => (
                         <span
                           key={tIdx}
-                          className="text-[10px] font-semibold bg-white/5 border border-white/5 text-slate-300 px-2 py-0.5 rounded-md"
+                          className="text-[10px] font-semibold bg-white/5 border border-white/5 text-slate-300 px-2 py-0.5 rounded-md hover:bg-white/10 transition-colors duration-200 cursor-default"
                         >
                           {t}
                         </span>
@@ -153,10 +196,10 @@ export default function Experience() {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </div>
+        </motion.div>
 
       </div>
     </section>

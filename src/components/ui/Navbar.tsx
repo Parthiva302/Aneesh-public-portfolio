@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring, useMotionValueEvent } from "framer-motion";
+import { Magnet } from "./Magnet";
 
 const navItems = [
   { name: "About", href: "#about" },
@@ -16,6 +17,23 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [hidden, setHidden] = useState(false);
+
+  const { scrollYProgress, scrollY } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() || 0;
+    if (latest > previous && latest > 150) {
+      setHidden(true);
+    } else {
+      setHidden(false);
+    }
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,8 +69,21 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 transition-all duration-300 px-4 sm:px-8 py-4">
-      <nav
+    <motion.header 
+      variants={{
+        visible: { y: 0 },
+        hidden: { y: "-100%" }
+      }}
+      animate={hidden ? "hidden" : "visible"}
+      transition={{ duration: 0.35, ease: "easeInOut" }}
+      className="fixed top-0 left-0 w-full z-50"
+    >
+      <motion.div
+        className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-primary via-indigo-400 to-secondary origin-left z-50"
+        style={{ scaleX }}
+      />
+      <div className="px-4 sm:px-8 py-4 mt-1">
+        <nav
         className={`mx-auto max-w-6xl w-full rounded-full transition-all duration-500 ${
           scrolled
             ? "glass py-3 px-6 shadow-2xl shadow-primary/5 border-white/10"
@@ -69,25 +100,26 @@ export default function Navbar() {
         {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-6">
           {navItems.map((item) => (
-            <a
-              key={item.name}
-              href={item.href}
-              onClick={(e) => handleNavClick(e, item.href)}
-              className={`text-sm tracking-wide font-medium transition-colors duration-300 relative py-1 ${
-                activeSection === item.href.slice(1)
-                  ? "text-primary"
-                  : "text-muted hover:text-white"
-              }`}
-            >
-              {item.name}
-              {activeSection === item.href.slice(1) && (
-                <motion.span
-                  layoutId="activeNav"
-                  className="absolute bottom-0 left-0 w-full h-[2px] bg-primary"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
-              )}
-            </a>
+            <Magnet key={item.name} strength={0.1}>
+              <a
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+                className={`text-sm tracking-wide font-medium transition-colors duration-300 relative py-1 px-2 ${
+                  activeSection === item.href.slice(1)
+                    ? "text-primary"
+                    : "text-muted hover:text-white"
+                }`}
+              >
+                {item.name}
+                {activeSection === item.href.slice(1) && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute bottom-0 left-0 w-full h-[2px] bg-primary"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </a>
+            </Magnet>
           ))}
         </div>
 
@@ -145,6 +177,7 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+      </div>
+    </motion.header>
   );
 }
