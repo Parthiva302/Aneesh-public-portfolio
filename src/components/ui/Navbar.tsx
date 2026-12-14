@@ -7,6 +7,7 @@ import { Magnet } from "./Magnet";
 
 const navItems = [
   { name: "About", href: "#about" },
+  { name: "ProofNest", href: "#proofnest" },
   { name: "Projects", href: "#projects" },
   { name: "Skills", href: "#skills" },
   { name: "Experience", href: "#experience" },
@@ -21,14 +22,14 @@ export default function Navbar() {
 
   const { scrollYProgress, scrollY } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
+    stiffness: 120,
     damping: 30,
-    restDelta: 0.001
+    restDelta: 0.001,
   });
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() || 0;
-    if (latest > previous && latest > 150) {
+    if (latest > previous && latest > 180) {
       setHidden(true);
     } else {
       setHidden(false);
@@ -37,16 +38,14 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-
-      // Simple active section detection
-      const sections = navItems.map(item => item.href.slice(1));
+      setScrolled(window.scrollY > 24);
+      const sections = navItems.map((item) => item.href.slice(1));
       let currentSection = "";
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 120 && rect.bottom >= 120) {
+          if (rect.top <= 160 && rect.bottom >= 160) {
             currentSection = section;
             break;
           }
@@ -55,7 +54,7 @@ export default function Navbar() {
       setActiveSection(currentSection);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -69,114 +68,111 @@ export default function Navbar() {
   };
 
   return (
-    <motion.header 
+    <motion.header
       variants={{
         visible: { y: 0 },
-        hidden: { y: "-100%" }
+        hidden: { y: "-100%" },
       }}
       animate={hidden ? "hidden" : "visible"}
-      transition={{ duration: 0.35, ease: "easeInOut" }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
       className="fixed top-0 left-0 w-full z-50"
     >
       <motion.div
-        className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-primary via-indigo-400 to-secondary origin-left z-50"
+        className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400 origin-left z-50"
         style={{ scaleX }}
       />
-      <div className="px-4 sm:px-8 py-4 mt-1">
+      <div className="px-4 sm:px-8 py-3.5 mt-0.5">
         <nav
-        className={`mx-auto max-w-6xl w-full rounded-full transition-all duration-500 ${
-          scrolled
-            ? "glass py-3 px-6 shadow-2xl shadow-primary/5 border-white/10"
-            : "bg-transparent py-4 px-6 border-transparent"
-        } flex items-center justify-between border`}
-      >
-        {/* Logo */}
-        <a href="#" className="flex items-center gap-2 group">
-          <span className="font-display font-semibold tracking-wider text-lg bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400 group-hover:to-primary transition-all duration-300">
-            PARTHIVA ANEESH
-          </span>
-        </a>
-
-        {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center gap-6">
-          {navItems.map((item) => (
-            <Magnet key={item.name} strength={0.1}>
-              <a
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={`text-sm tracking-wide font-medium transition-colors duration-300 relative py-1 px-2 ${
-                  activeSection === item.href.slice(1)
-                    ? "text-primary"
-                    : "text-muted hover:text-white"
-                }`}
-              >
-                {item.name}
-                {activeSection === item.href.slice(1) && (
-                  <motion.span
-                    layoutId="activeNav"
-                    className="absolute bottom-0 left-0 w-full h-[2px] bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </a>
-            </Magnet>
-          ))}
-        </div>
-
-        {/* Action Button */}
-        <div className="hidden md:flex items-center">
-          <a
-            href="#contact"
-            onClick={(e) => handleNavClick(e, "#contact")}
-            className="flex items-center gap-1.5 px-4  py-1.5 rounded-full text-xs font-semibold tracking-wide border border-primary/50 text-white bg-primary/10 hover:bg-primary/20 transition-all duration-300"
-          >
-            Contact
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        {/* Mobile menu button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-1.5 text-muted hover:text-white transition-colors duration-200 rounded-full hover:bg-white/5"
-          aria-label="Toggle Menu"
+          className={`mx-auto max-w-7xl w-full rounded-xl transition-all duration-300 ${
+            scrolled
+              ? "glass py-2.5 px-5 shadow-2xl shadow-black/40 border-white/10"
+              : "bg-transparent py-3 px-4 border-transparent"
+          } flex items-center justify-between border`}
         >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </nav>
+          <a href="#hero" onClick={(e) => handleNavClick(e, "#hero")} className="flex items-center gap-2.5 group">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#06B6D4]" />
+            <span className="font-mono font-semibold tracking-wider text-sm sm:text-base text-white group-hover:text-violet-300 transition-colors">
+              PARTHIVA ANEESH
+            </span>
+          </a>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="absolute top-20 left-4 right-4 p-6 rounded-2xl glass border border-white/10 md:hidden flex flex-col gap-4 shadow-2xl"
-          >
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={`text-base font-medium py-2 border-b border-white/5 ${
-                  activeSection === item.href.slice(1) ? "text-primary" : "text-muted"
-                }`}
-              >
-                {item.name}
-              </a>
-            ))}
+          <div className="hidden md:flex items-center gap-5">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href.slice(1);
+              return (
+                <Magnet key={item.name} strength={0.08}>
+                  <a
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className={`text-xs font-mono uppercase tracking-wider transition-colors relative py-1.5 px-2 ${
+                      isActive ? "text-cyan-300" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {item.name}
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNav"
+                        className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-violet-500 to-cyan-400"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                  </a>
+                </Magnet>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:flex items-center">
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, "#contact")}
-              className="mt-2 text-center py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold border border-violet-500/40 text-white bg-violet-500/15 hover:bg-violet-500/25 transition-all"
             >
-              Contact Me
+              Contact
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/5"
+            aria-label="Toggle Menu"
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </nav>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.2 }}
+              className="mt-2 p-5 rounded-xl glass border border-white/10 md:hidden flex flex-col gap-3 shadow-2xl"
+            >
+              {navItems.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={`text-sm font-mono py-2 border-b border-white/5 ${
+                    activeSection === item.href.slice(1) ? "text-cyan-300" : "text-slate-300"
+                  }`}
+                >
+                  {item.name}
+                </a>
+              ))}
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, "#contact")}
+                className="mt-1 text-center py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 text-white text-sm font-semibold"
+              >
+                Contact Me
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.header>
   );

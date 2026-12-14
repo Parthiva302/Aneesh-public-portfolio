@@ -1,226 +1,278 @@
 "use client";
 
-import { motion, useMotionValue, useTransform } from "framer-motion";
 import dynamic from "next/dynamic";
-import { ArrowRight, Download } from "lucide-react";
-import Image from "next/image";
-import { Aurora } from "../ui/Aurora";
-import { ScrambleText, TypewriterText } from "../ui/HeroText";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { ArrowRight, Download, Github, Linkedin, Sparkles, Terminal } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
 import { Magnet } from "../ui/Magnet";
+import { ScrambleText } from "../ui/HeroText";
+import { WebGLGuard } from "../canvas/WebGLBoundary";
 
-// Dynamically import R3F Canvas to avoid SSR issues
-const HeroCanvas = dynamic(() => import("../canvas/HeroCanvas"), { ssr: false });
+const HeroCanvas = dynamic(() => import("../canvas/HeroCanvas"), {
+  ssr: false,
+  loading: () => <HeroCanvasFallback />,
+});
+
+function HeroCanvasFallback() {
+  return (
+    <div className="w-full h-full flex items-center justify-center relative">
+      <div className="w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-violet-500/25 flex items-center justify-center relative">
+        <div className="w-40 h-40 sm:w-52 sm:h-52 rounded-full border border-blue-500/30 flex items-center justify-center animate-pulse-slow">
+          <div className="w-20 h-20 rounded-2xl rotate-45 bg-gradient-to-br from-violet-500/30 via-blue-500/20 to-cyan-400/20 border border-white/15 backdrop-blur-md" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const floatingNodes = [
+  { label: "AI", sub: "Core Systems", x: "6%", y: "14%", depth: 18, accent: "border-violet-500/35 text-violet-300" },
+  { label: "LLMs", sub: "Inference & Tuning", x: "72%", y: "10%", depth: 24, accent: "border-blue-500/35 text-blue-300" },
+  { label: "RAG", sub: "Vector Retrieval", x: "78%", y: "48%", depth: 15, accent: "border-cyan-500/35 text-cyan-300" },
+  { label: "Agents", sub: "Tool Orchestration", x: "62%", y: "82%", depth: 22, accent: "border-violet-400/35 text-violet-200" },
+  { label: "React", sub: "Interactive UI", x: "2%", y: "62%", depth: 20, accent: "border-cyan-400/35 text-cyan-200" },
+  { label: "Backend", sub: "Node & MongoDB", x: "18%", y: "86%", depth: 14, accent: "border-blue-400/35 text-blue-200" },
+];
 
 export default function Hero() {
-  // Parallax tilt effect for the portrait image
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const shouldReduceMotion = useReducedMotion();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
 
-  // Map mouse positions to rotational degrees
-  const rotateX = useTransform(y, [-300, 300], [15, -15]);
-  const rotateY = useTransform(x, [-300, 300], [-15, 15]);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 22 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 22 });
 
-  function handleMouse(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = event.clientX - rect.left - width / 2;
-    const mouseY = event.clientY - rect.top - height / 2;
-    x.set(mouseX);
-    y.set(mouseY);
-  }
+  const stageRotateX = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
+  const stageRotateY = useTransform(smoothX, [-0.5, 0.5], [-6, 6]);
 
-  function handleMouseLeave() {
-    x.set(0);
-    y.set(0);
-  }
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (shouldReduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden px-6 lg:px-12 bg-background">
-      {/* Premium Aurora Background */}
-      <Aurora />
+    <section
+      id="hero"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden px-6 lg:px-12 bg-background"
+    >
+      {/* Architectural Grid & Atmospheric Lighting */}
+      <div className="absolute inset-0 bg-grid-pattern opacity-60 pointer-events-none" />
+      <div className="absolute top-1/4 -left-24 w-[520px] h-[520px] rounded-full bg-violet-600/12 blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-0 w-[480px] h-[480px] rounded-full bg-cyan-500/10 blur-[140px] pointer-events-none" />
 
-      {/* 3D R3F Canvas background */}
-      <HeroCanvas />
-
-      {/* Grid container */}
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10">
-        
-        {/* Left Column: Copy & Actions */}
-        <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6">
-          {/* Current Focus Badge */}
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
+        {/* Left Column: Typography, Identity, Actions */}
+        <div className="lg:col-span-6 space-y-7">
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass border-white/5 text-xs font-medium text-blue-400"
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-sm glass border-white/10 text-xs font-mono tracking-wider text-cyan-300"
           >
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-            </span>
-            <span>Current Focus: Building NextStep AI</span>
+            <Terminal className="w-3.5 h-3.5 text-violet-400" />
+            <span>SRM UNIVERSITY AP • B.TECH CSE (AI) • 9.08 CGPA</span>
           </motion.div>
 
-          {/* Heading */}
-          <div className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-white">
-              <ScrambleText text="B. Parthiva Aneesh" />
-            </h1>
-            <div className="text-xl sm:text-2xl font-semibold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-primary via-indigo-400 to-secondary h-8 sm:h-10 flex items-center">
-              <TypewriterText 
-                texts={[
-                  "AI Engineer", 
-                  "Full Stack Developer", 
-                  "Problem Solver", 
-                  "Machine Learning Enthusiast"
-                ]} 
-              />
-            </div>
+          <div className="space-y-3">
+            <motion.h1
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+              className="text-4xl sm:text-5xl xl:text-6xl font-display font-bold tracking-tight text-white leading-[1.06]"
+            >
+              <ScrambleText text="B. PARTHIVA ANEESH." />
+            </motion.h1>
+
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.18 }}
+              className="flex items-center gap-3 text-lg sm:text-2xl font-medium tracking-tight"
+            >
+              <span className="h-[1px] w-8 bg-gradient-to-r from-violet-500 to-cyan-400" />
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-blue-400 to-cyan-300">
+                {PROFILE.role}
+              </span>
+            </motion.div>
           </div>
 
-          {/* Bio Description */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-base sm:text-lg text-muted max-w-xl leading-relaxed"
+            transition={{ duration: 0.6, delay: 0.28 }}
+            className="text-base sm:text-lg text-slate-300/90 max-w-xl leading-relaxed"
           >
-            Building intelligent AI-powered products that solve real-world problems and help students discover their next step. Specializing in LLMs, RAG, and AI Agents.
+            {PROFILE.intro}
           </motion.p>
 
-          {/* CTA Buttons */}
+          {/* Primary Actions */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-wrap items-center gap-4 w-full sm:w-auto"
+            transition={{ duration: 0.6, delay: 0.36 }}
+            className="flex flex-wrap items-center gap-3.5 pt-1"
           >
             <Magnet>
               <button
-                onClick={() => scrollToSection("projects")}
-                className="flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/95 hover:to-indigo-600/95 text-white shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 transform active:scale-95 cursor-pointer"
+                onClick={() => scrollToSection("proofnest")}
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white shadow-[0_0_30px_-5px_rgba(139,92,246,0.5)] transition-all duration-300 cursor-pointer"
               >
+                <Sparkles className="w-4 h-4" />
                 Explore Projects
                 <ArrowRight className="w-4 h-4" />
               </button>
             </Magnet>
 
             <Magnet>
-              <a
-                href="/Parthiva_Aneesh_Resume.pdf"
-                download
-                className="flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide glass hover:bg-white/10 text-white border-white/10 hover:border-white/20 transition-all duration-300"
+              <button
+                onClick={() => scrollToSection("contact")}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold glass hover:bg-white/10 text-white border-white/15 transition-all duration-300 cursor-pointer"
               >
-                <Download className="w-4 h-4" />
-                Download Resume
-              </a>
+                Contact Me
+              </button>
             </Magnet>
 
             <Magnet>
-              <button
-                onClick={() => scrollToSection("contact")}
-                className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-white transition-colors duration-200 ml-2 group"
+              <a
+                href={PROFILE.resumePath}
+                download
+                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white border border-white/10 hover:border-white/25 transition-colors"
               >
-                Contact Me
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+                <Download className="w-4 h-4" />
+                Resume
+              </a>
             </Magnet>
           </motion.div>
-        </div>
 
-        <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          {/* Direct Social Links */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 group"
-            style={{ perspective: 1000 }}
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.45 }}
+            className="flex items-center gap-5 pt-2 text-xs font-mono text-slate-400"
           >
-            {/* Background Glow */}
-            <div className="absolute -inset-4 bg-gradient-to-r from-primary via-purple-500 to-secondary rounded-full opacity-30 blur-2xl animate-pulse-slow group-hover:opacity-50 transition-opacity duration-500" />
-
-            {/* Orbiting Particles */}
-            <motion.div 
-              className="absolute -inset-8 pointer-events-none"
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-white transition-colors"
             >
-              {[...Array(6)].map((_, i) => (
-                <div 
-                  key={i} 
-                  className="absolute w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_rgba(124,58,237,0.8)]"
-                  style={{
-                    top: '50%',
-                    left: '50%',
-                    transform: `rotate(${i * 60}deg) translateY(-140px) rotate(-${i * 60}deg)`
-                  }}
-                />
-              ))}
-            </motion.div>
-            <motion.div 
-              className="absolute -inset-12 pointer-events-none"
-              animate={{ rotate: -360 }}
-              transition={{ repeat: Infinity, duration: 25, ease: "linear" }}
+              <Github className="w-4 h-4 text-violet-400" />
+              github.com/Parthiva302
+            </a>
+            <span className="text-white/15">/</span>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-white transition-colors"
             >
-              {[...Array(4)].map((_, i) => (
-                <div 
-                  key={i} 
-                  className="absolute w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.8)]"
-                  style={{
-                    top: '50%',
-                    left: '50%',
-                    transform: `rotate(${i * 90 + 45}deg) translateY(-160px) rotate(-${i * 90 + 45}deg)`
-                  }}
-                />
-              ))}
-            </motion.div>
-
-            {/* Parallax Container */}
-            <motion.div
-              className="w-full h-full rounded-full overflow-hidden border-2 border-white/10 shadow-2xl relative cursor-pointer"
-              onMouseMove={handleMouse}
-              onMouseLeave={handleMouseLeave}
-              style={{ rotateX, rotateY }}
-            >
-              <Image
-                src="/portrait.jpg"
-                alt="B. Parthiva Aneesh"
-                fill
-                priority
-                sizes="(max-width: 768px) 288px, (max-width: 1024px) 320px, 384px"
-                className="object-cover transition-transform duration-300 hover:scale-105"
-              />
-              {/* Overlay Glass Reflection */}
-              <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
-            </motion.div>
+              <Linkedin className="w-4 h-4 text-cyan-400" />
+              LinkedIn
+            </a>
           </motion.div>
         </div>
 
+        {/* Right Column: Interactive 3D Centerpiece + Floating Tech Nodes */}
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.15 }}
+          style={{
+            perspective: 1200,
+            rotateX: shouldReduceMotion ? 0 : stageRotateX,
+            rotateY: shouldReduceMotion ? 0 : stageRotateY,
+          }}
+          className="lg:col-span-6 relative h-[420px] sm:h-[500px] lg:h-[560px] w-full flex items-center justify-center"
+        >
+          {/* Ambient halo behind 3D scene */}
+          <div className="absolute inset-8 rounded-full bg-radial-glow pointer-events-none" />
+
+          {/* WebGL 3D Neural Core */}
+          <div className="w-full h-full relative z-10">
+            <WebGLGuard fallback={<HeroCanvasFallback />}>
+              <HeroCanvas />
+            </WebGLGuard>
+          </div>
+
+          {/* Floating Mouse-Parallax Tech Nodes */}
+          {floatingNodes.map((node, i) => (
+            <FloatingTechNode
+              key={node.label}
+              node={node}
+              index={i}
+              smoothX={smoothX}
+              smoothY={smoothY}
+              reduced={Boolean(shouldReduceMotion)}
+            />
+          ))}
+        </motion.div>
       </div>
 
-      {/* Bottom decoration */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-bounce opacity-70">
-        <span className="text-[10px] uppercase tracking-widest text-muted">Scroll</span>
-        <svg width="24" height="36" viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="1" y="1" width="22" height="34" rx="11" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
-          <motion.circle 
-            cx="12" 
-            cy="10" 
-            r="2" 
-            fill="white"
-            animate={{ cy: [10, 26, 10], opacity: [1, 0, 1] }}
-            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+      {/* Animated Scroll Indicator */}
+      <button
+        onClick={() => scrollToSection("about")}
+        aria-label="Scroll to About section"
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-400 hover:text-white transition-colors cursor-pointer z-10"
+      >
+        <span className="text-[10px] font-mono uppercase tracking-[0.28em]">Scroll</span>
+        <div className="w-5 h-8 rounded-full border border-white/20 flex justify-center pt-1.5">
+          <motion.span
+            animate={shouldReduceMotion ? undefined : { y: [0, 10, 0], opacity: [1, 0.2, 1] }}
+            transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+            className="w-1 h-1.5 rounded-full bg-cyan-400"
           />
-        </svg>
-      </div>
+        </div>
+      </button>
     </section>
+  );
+}
+
+function FloatingTechNode({
+  node,
+  index,
+  smoothX,
+  smoothY,
+  reduced,
+}: {
+  node: (typeof floatingNodes)[number];
+  index: number;
+  smoothX: ReturnType<typeof useSpring>;
+  smoothY: ReturnType<typeof useSpring>;
+  reduced: boolean;
+}) {
+  const tx = useTransform(smoothX, [-0.5, 0.5], [-node.depth, node.depth]);
+  const ty = useTransform(smoothY, [-0.5, 0.5], [-node.depth, node.depth]);
+
+  return (
+    <motion.div
+      style={{
+        left: node.x,
+        top: node.y,
+        x: reduced ? 0 : tx,
+        y: reduced ? 0 : ty,
+      }}
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.35 + index * 0.06 }}
+      className={`hidden sm:flex flex-col px-3 py-2 rounded-lg glass border ${node.accent} absolute z-20 pointer-events-none shadow-lg`}
+    >
+      <span className="text-xs font-mono font-semibold tracking-wide">{node.label}</span>
+      <span className="text-[10px] text-slate-400">{node.sub}</span>
+    </motion.div>
   );
 }

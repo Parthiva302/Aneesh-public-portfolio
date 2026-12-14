@@ -1,17 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Linkedin, Github, Send, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { Mail, Linkedin, Github, Send, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { PROFILE } from "@/data/portfolio";
 import { Magnet } from "../ui/Magnet";
 import { ScrollReveal } from "../ui/ScrollReveal";
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -29,18 +26,13 @@ export default function Contact() {
     }
 
     setStatus("submitting");
-
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
       const data = await response.json();
-
       if (response.ok) {
         setStatus("success");
         setFormData({ name: "", email: "", message: "" });
@@ -55,211 +47,173 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden px-6 lg:px-12 bg-surface">
-      {/* Background decoration */}
-      <div className="absolute top-1/2 right-1/4 translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+    <section id="contact" className="py-28 relative overflow-hidden px-6 lg:px-12 bg-surface border-t border-white/5">
+      <div className="absolute bottom-0 left-1/3 w-[520px] h-[520px] bg-violet-600/8 rounded-full blur-[150px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        
-        {/* Section Heading */}
-        <ScrollReveal className="text-center md:text-left mb-16 space-y-3">
-          <h3 className="text-xs uppercase tracking-widest text-primary font-semibold">Connect</h3>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <ScrollReveal className="mb-14 space-y-3">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.22em] text-cyan-400">
+            <span className="w-6 h-[1px] bg-cyan-400/70" />
+            <span>07 / Connect</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-white tracking-tight">
             Let&apos;s Build Something Meaningful
           </h2>
         </ScrollReveal>
 
-        {/* Contact Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
-          {/* Left Side: Contact Info & Socials */}
-          <div className="lg:col-span-5 space-y-8">
-            <ScrollReveal delay={0.1}>
-              <p className="text-base sm:text-lg text-muted leading-relaxed">
-                I am open to internships, freelance projects, and collaborations in AI, LLMs, and Full Stack development. Let&apos;s create the next big thing together.
-              </p>
-            </ScrollReveal>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left: Collaboration & Direct Channels */}
+          <div className="lg:col-span-5 space-y-6">
+            <p className="text-base text-slate-300 leading-relaxed">
+              I am actively open to AI Engineering and Full-Stack internships, research collaborations,
+              and impactful product engineering opportunities.
+            </p>
 
-            <div className="space-y-4">
-              {/* Email Card */}
-              <ScrollReveal delay={0.2}>
-                <Magnet strength={0.1}>
-                  <a
-                    href="mailto:parthivaaneesh@gmail.com"
-                    className="flex items-center gap-4 p-4 rounded-2xl glass-card border border-white/5 group hover:border-primary/20 w-full"
-                  >
-                    <div className="p-3 bg-white/5 rounded-xl text-primary group-hover:bg-primary/10 transition-colors">
+            <div className="space-y-3.5">
+              <Magnet strength={0.08}>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="flex items-center justify-between p-4 rounded-xl glass-card group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-violet-400">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">Email Me</h4>
-                      <p className="text-sm font-semibold text-white mt-0.5 break-all">parthivaaneesh@gmail.com</p>
+                      <span className="text-[11px] font-mono uppercase text-slate-400 block">Email</span>
+                      <span className="text-sm font-semibold text-white">{PROFILE.email}</span>
                     </div>
-                  </a>
-                </Magnet>
-              </ScrollReveal>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+                </a>
+              </Magnet>
 
-              {/* LinkedIn Card */}
-              <ScrollReveal delay={0.3}>
-                <Magnet strength={0.1}>
-                  <a
-                    href="https://www.linkedin.com/in/parthiva-aneesh/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl glass-card border border-white/5 group hover:border-primary/20 w-full"
-                  >
-                    <div className="p-3 bg-white/5 rounded-xl text-primary group-hover:bg-primary/10 transition-colors">
+              <Magnet strength={0.08}>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-4 rounded-xl glass-card group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-blue-400">
                       <Linkedin className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">LinkedIn</h4>
-                      <p className="text-sm font-semibold text-white mt-0.5 break-all">linkedin.com/in/parthiva-aneesh</p>
+                      <span className="text-[11px] font-mono uppercase text-slate-400 block">LinkedIn</span>
+                      <span className="text-sm font-semibold text-white">linkedin.com/in/parthiva-aneesh</span>
                     </div>
-                  </a>
-                </Magnet>
-              </ScrollReveal>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+                </a>
+              </Magnet>
 
-              {/* GitHub Card */}
-              <ScrollReveal delay={0.4}>
-                <Magnet strength={0.1}>
-                  <a
-                    href="https://github.com/Parthiva302"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl glass-card border border-white/5 group hover:border-primary/20 w-full"
-                  >
-                    <div className="p-3 bg-white/5 rounded-xl text-primary group-hover:bg-primary/10 transition-colors">
+              <Magnet strength={0.08}>
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-4 rounded-xl glass-card group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-cyan-400">
                       <Github className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">GitHub</h4>
-                      <p className="text-sm font-semibold text-white mt-0.5 break-all">github.com/Parthiva302</p>
+                      <span className="text-[11px] font-mono uppercase text-slate-400 block">GitHub</span>
+                      <span className="text-sm font-semibold text-white">github.com/Parthiva302</span>
                     </div>
-                  </a>
-                </Magnet>
-              </ScrollReveal>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+                </a>
+              </Magnet>
             </div>
           </div>
 
-          {/* Right Side: Form */}
+          {/* Right: Contact Form */}
           <div className="lg:col-span-7">
-            <div className="glass-card p-8 rounded-3xl border border-white/5 bg-gradient-to-b from-slate-900/40 to-black/40">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                
-                {/* Name */}
-                <div className="relative group">
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="block w-full px-4 pt-6 pb-2 rounded-xl bg-background/50 border border-white/5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all text-sm peer"
-                    required
-                    placeholder=" "
-                  />
-                  <label 
-                    htmlFor="name" 
-                    className="absolute text-sm text-slate-400 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-primary"
-                  >
-                    Name
-                  </label>
+            <div className="glass-card p-7 sm:p-9 rounded-2xl">
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="name" className="block text-xs font-mono text-slate-400 mb-2">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      placeholder="Your name"
+                      className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400 transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className="block text-xs font-mono text-slate-400 mb-2">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="you@company.com"
+                      className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400 transition-colors"
+                    />
+                  </div>
                 </div>
 
-                {/* Email */}
-                <div className="relative group">
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="block w-full px-4 pt-6 pb-2 rounded-xl bg-background/50 border border-white/5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all text-sm peer"
-                    required
-                    placeholder=" "
-                  />
-                  <label 
-                    htmlFor="email" 
-                    className="absolute text-sm text-slate-400 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-primary"
-                  >
-                    Email Address
+                <div>
+                  <label htmlFor="message" className="block text-xs font-mono text-slate-400 mb-2">
+                    Message
                   </label>
-                </div>
-
-                {/* Message */}
-                <div className="relative group">
                   <textarea
                     id="message"
                     name="message"
+                    rows={5}
                     value={formData.message}
                     onChange={handleChange}
-                    rows={4}
-                    className="block w-full px-4 pt-6 pb-2 rounded-xl bg-background/50 border border-white/5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all text-sm resize-none peer"
                     required
-                    placeholder=" "
+                    placeholder="Tell me about the role, project, or collaboration..."
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400 transition-colors resize-none"
                   />
-                  <label 
-                    htmlFor="message" 
-                    className="absolute text-sm text-slate-400 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-primary"
-                  >
-                    Message
-                  </label>
                 </div>
 
-                {/* Submit button */}
-                <ScrollReveal delay={0.4}>
-                  <Magnet>
-                    <button
-                      type="submit"
-                      disabled={status === "submitting"}
-                      className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/95 hover:to-indigo-600/95 text-white shadow-lg shadow-primary/10 transition-all duration-300 disabled:opacity-50"
-                    >
-                      {status === "submitting" ? (
-                        <motion.div
-                          animate={{ x: [0, 5, 0], y: [0, -5, 0] }}
-                          transition={{ repeat: Infinity, duration: 1 }}
-                        >
-                          <Send className="w-4 h-4 text-white" />
-                        </motion.div>
-                      ) : status === "success" ? (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring" }}
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                        </motion.div>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" />
-                          Send Message
-                        </>
-                      )}
-                    </button>
-                  </Magnet>
-                </ScrollReveal>
+                <Magnet>
+                  <button
+                    type="submit"
+                    disabled={status === "submitting"}
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    {status === "submitting" ? "Sending..." : "Send Message"}
+                  </button>
+                </Magnet>
               </form>
 
-              {/* Status Message Display */}
               <AnimatePresence mode="wait">
                 {status === "success" && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="mt-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-2.5"
+                    className="mt-5 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-center gap-2.5"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Your message has been sent successfully! I will get back to you soon.</span>
+                    <span>Your message has been sent successfully. I will get back to you soon.</span>
                   </motion.div>
                 )}
 
                 {status === "error" && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="mt-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2.5"
+                    className="mt-5 p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2.5"
                   >
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
@@ -268,9 +222,7 @@ export default function Contact() {
               </AnimatePresence>
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );

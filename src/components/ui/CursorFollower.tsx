@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring, useVelocity, useTransform } from "framer-motion";
 
 export function CursorFollower() {
@@ -102,7 +102,7 @@ export function CursorFollower() {
       case "pointer":
         return { scale: 1.5, backgroundColor: "rgba(124, 58, 237, 0.1)", borderColor: "rgba(124, 58, 237, 0.5)" };
       case "project":
-        return { scale: 2.5, backgroundColor: "rgba(255, 255, 255, 0.05)", borderColor: "rgba(255, 255, 255, 0.2)", mixBlendMode: "difference" as any };
+        return { scale: 2.5, backgroundColor: "rgba(255, 255, 255, 0.05)", borderColor: "rgba(255, 255, 255, 0.2)", mixBlendMode: "difference" as const };
       case "text":
         return { scale: 0.5, opacity: 0 };
       default:

@@ -23,6 +23,8 @@ export function TiltedCard({ children, className }: TiltedCardProps) {
   // Lighting overlay transforms
   const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ["0%", "100%"]);
   const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ["0%", "100%"]);
+  const glareLeft = useTransform(glareX, (val) => `calc(${val} - 50%)`);
+  const glareTop = useTransform(glareY, (val) => `calc(${val} - 50%)`);
   const glareOpacity = useTransform(mouseXSpring, [-0.5, 0, 0.5], [0.1, 0, 0.1]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -64,8 +66,8 @@ export function TiltedCard({ children, className }: TiltedCardProps) {
             className="absolute inset-0 z-50 rounded-[inherit] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-overlay"
             style={{
               background: "radial-gradient(circle at center, rgba(255,255,255,0.8) 0%, transparent 60%)",
-              left: useTransform(glareX, (val) => `calc(${val} - 50%)`),
-              top: useTransform(glareY, (val) => `calc(${val} - 50%)`),
+              left: glareLeft,
+              top: glareTop,
               opacity: glareOpacity,
             }}
           />
